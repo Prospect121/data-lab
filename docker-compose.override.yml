@@ -1,0 +1,48 @@
+services:
+  minio:
+    volumes:
+      - minio-data:/data
+    environment:
+      MINIO_DOMAIN: minio
+    networks:
+      data-pipeline-net:
+        aliases:
+          - warehouse.minio
+          - raw.minio
+          - silver.minio
+          - gold.minio
+
+  iceberg-rest:
+    environment:
+      CATALOG_S3_PATH_STYLE_ACCESS: "true"
+
+  prodi:
+    build:
+      context: ./mvp-config-driven
+      dockerfile: Dockerfile.prodi
+    container_name: prodi
+    networks:
+      - data-pipeline-net
+    depends_on:
+      - spark-master
+      - minio
+      - kafka
+    environment:
+      TZ: ${TZ:-America/Bogota}
+      SPARK_MASTER_URL: spark://spark-master:7077
+      SPARK_MASTER: spark://spark-master:7077
+
+      AWS_ACCESS_KEY_ID: ${MINIO_ROOT_USER:-minio}
+      AWS_SECRET_ACCESS_KEY: ${MINIO_ROOT_PASSWORD:-minio123}
+      AWS_DEFAULT_REGION: ${MINIO_REGION:-us-east-1}
+
+      S3_ENDPOINT: http://minio:9000
+    volumes:
+      - ./mvp-config-driven:/app
+    working_dir: /app
+    tty: true
+    command: ["bash", "-lc", "tail -f /dev/null"]
+
+volumes:
+  minio-data:
+

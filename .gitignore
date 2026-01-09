@@ -1,0 +1,29 @@
+# secretos / variables locales
+.env
+*.key
+*.pem
+
+# datos y volúmenes locales (NO se versionan)
+**/tmp/
+**/data/
+**/warehouse/
+**/raw/
+**/silver/
+**/gold/
+**/.minio.sys/
+**/metastore_db/
+**/derby.log
+
+# python
+__pycache__/
+*.pyc
+.venv/
+.egg-info/
+
+# logs
+*.log
+
+# SO/IDE
+.DS_Store
+.vscode/
+.idea/
